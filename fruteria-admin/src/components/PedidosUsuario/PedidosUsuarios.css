@@ -1,0 +1,516 @@
+/* PedidosUsuarios.css */
+.pedidos-usuarios-container {
+  padding: 2rem;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.pedidos-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.pedidos-header h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 2rem;
+  flex: 1;
+}
+
+.pedidos-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+/* Estadísticas */
+.estadisticas-pedidos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.estadistica-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.estadistica-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.estadistica-icon.total { background: #dbeafe; color: #1d4ed8; }
+.estadistica-icon.pendiente { background: #fef3c7; color: #d97706; }
+.estadistica-icon.proceso { background: #dcfce7; color: #166534; }
+.estadistica-icon.completado { background: #dcfce7; color: #166534; }
+
+.estadistica-info h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1.5rem;
+}
+
+.estadistica-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* Panel de Filtros */
+.panel-filtros {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.panel-filtros h3 {
+  margin: 0 0 1rem 0;
+  color: #1e293b;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.filtro-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filtro-group label {
+  font-weight: 600;
+  color: #374151;
+}
+
+.filtro-group input,
+.filtro-group select {
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+/* Lista de Pedidos */
+.lista-pedidos {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.lista-pedidos h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1e293b;
+}
+
+.sin-pedidos {
+  text-align: center;
+  padding: 3rem;
+  color: #64748b;
+}
+
+.sin-pedidos i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #9ca3af;
+}
+
+.pedidos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+}
+
+/* Tarjeta de Pedido */
+.pedido-card {
+  background: #f8fafc;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.pedido-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.pedido-card.pendiente { border-left: 4px solid #f59e0b; }
+.pedido-card.confirmado { border-left: 4px solid #3b82f6; }
+.pedido-card.preparacion { border-left: 4px solid #10b981; }
+.pedido-card.en_camino { border-left: 4px solid #8b5cf6; }
+.pedido-card.entregado { border-left: 4px solid #059669; }
+.pedido-card.cancelado { border-left: 4px solid #ef4444; }
+
+.pedido-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.pedido-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pedido-info h4 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.estado-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.estado-badge.pendiente { background: #fef3c7; color: #d97706; }
+.estado-badge.confirmado { background: #dbeafe; color: #1d4ed8; }
+.estado-badge.preparacion { background: #dcfce7; color: #166534; }
+.estado-badge.en_camino { background: #ede9fe; color: #7c3aed; }
+.estado-badge.entregado { background: #dcfce7; color: #166534; }
+.estado-badge.cancelado { background: #fee2e2; color: #dc2626; }
+
+.pedido-fecha {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.pedido-cliente {
+  margin-bottom: 1rem;
+}
+
+.pedido-cliente p {
+  margin: 0.25rem 0;
+}
+
+.pedido-direccion {
+  font-size: 0.9rem;
+  color: #64748b;
+  font-style: italic;
+}
+
+.pedido-productos {
+  margin-bottom: 1rem;
+}
+
+.pedido-productos ul {
+  margin: 0.5rem 0;
+  padding-left: 1rem;
+}
+
+.pedido-productos li {
+  font-size: 0.9rem;
+  color: #374151;
+  margin-bottom: 0.25rem;
+}
+
+.pedido-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.pedido-total strong {
+  color: #1e293b;
+  font-size: 1.1rem;
+}
+
+.pedido-total span {
+  background: #e5e7eb;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #374151;
+}
+
+.pedido-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  transform: scale(1.1);
+}
+
+.btn-detalles { background: #dbeafe; color: #1d4ed8; }
+.btn-confirmar { background: #dcfce7; color: #166534; }
+.btn-preparar { background: #fef3c7; color: #d97706; }
+.btn-enviar { background: #ede9fe; color: #7c3aed; }
+.btn-entregar { background: #dcfce7; color: #166534; }
+.btn-cancelar { background: #fee2e2; color: #dc2626; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal-detalles {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.btn-cerrar {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.seccion-detalles {
+  margin-bottom: 2rem;
+}
+
+.seccion-detalles h4 {
+  margin: 0 0 1rem 0;
+  color: #374151;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+}
+
+.detalles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.detalle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.detalle-item label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.detalle-item span {
+  color: #6b7280;
+}
+
+/* Tabla de productos */
+.tabla-productos {
+  overflow-x: auto;
+}
+
+.tabla-productos table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-productos th,
+.tabla-productos td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabla-productos th {
+  background: #f8fafc;
+  font-weight: 600;
+  color: #374151;
+}
+
+.tabla-productos tfoot {
+  background: #f8fafc;
+  font-weight: 600;
+}
+
+/* Historial */
+.historial-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.historial-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.historial-fecha {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.historial-accion {
+  font-weight: 600;
+  color: #374151;
+}
+
+.historial-usuario {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Notas */
+.notas-pedido {
+  background: #fef3c7;
+  padding: 1rem;
+  border-radius: 6px;
+  border-left: 4px solid #d97706;
+  color: #92400e;
+}
+
+/* Funciones Futuras */
+.funciones-futuras {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.funciones-futuras h3 {
+  margin: 0 0 1.5rem 0;
+  color: #1e293b;
+  text-align: center;
+}
+
+.funciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.funcion-card {
+  background: #f8fafc;
+  padding: 1.5rem;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid #e2e8f0;
+  transition: transform 0.2s;
+}
+
+.funcion-card:hover {
+  transform: translateY(-4px);
+}
+
+.funcion-card i {
+  font-size: 2rem;
+  color: #1c76f5;
+  margin-bottom: 1rem;
+}
+
+.funcion-card h4 {
+  margin: 0 0 0.5rem 0;
+  color: #374151;
+}
+
+.funcion-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pedidos-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .estadisticas-pedidos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .pedido-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .pedido-acciones {
+    justify-content: center;
+  }
+  
+  .detalles-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .historial-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}

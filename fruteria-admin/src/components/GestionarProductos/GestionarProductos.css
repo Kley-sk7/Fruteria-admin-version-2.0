@@ -1,0 +1,396 @@
+
+.main-content {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  margin-right: 0;
+  transition: margin-left 0.3s ease;
+}
+
+
+
+
+.gestionar-productos {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  min-height: calc(100vh - 2rem);
+}
+
+.productos-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.btn-toggle-sidebar {
+  background: #f1f5f9;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem;
+  cursor: pointer;
+  color: #1c76f5;
+}
+
+.productos-header h2 {
+  flex: 1;
+  color: #1e293b;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.btn-nuevo-producto {
+  background-color: #10b981;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-nuevo-producto:hover {
+  background-color: #059669;
+}
+
+/* Resto del CSS se mantiene similar pero con ajustes para el layout con sidebar */
+.formulario-producto-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(221, 215, 215, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.formulario-producto {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 700px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.form-header h3 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.btn-cerrar {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+
+}
+
+.btn-cerrar:hover {
+  color: #475569;
+}
+
+/* Ajustes para la tabla */
+.tabla-container {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.tabla-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #f8fafc;
+  font-weight: 600;
+  color: #0c5ac7;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla-fila {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  align-items: center;
+}
+
+.tabla-fila:last-child {
+  border-bottom: none;
+}
+
+/* Botones de acción */
+.acciones-producto {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-editar, .btn-toggle, .btn-eliminar {
+  border: none;
+  padding: 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.btn-editar {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.btn-toggle {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.btn-toggle.desactivar {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.btn-eliminar {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+/* Estados de productos */
+.producto-estado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.producto-estado.disponible {
+  background-color: #f0fdf4;
+  color: #166534;
+}
+
+.producto-estado.no-disponible {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .tabla-header,
+  .tabla-fila {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.5rem;
+  }
+  
+  .producto-info {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar.mobile-open ~ .main-content {
+    margin-left: 0;
+  }
+  
+  .productos-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .tabla-header,
+  .tabla-fila {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .producto-info {
+    grid-column: span 1;
+  }
+  
+  .acciones-producto {
+    justify-content: center;
+  }
+}
+
+/* Panel de Estadísticas */
+.panel-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.tarjeta-estadistica {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #1c76f5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tarjeta-estadistica.total {
+  border-left-color: #10b981;
+}
+
+.tarjeta-estadistica.disponibles {
+  border-left-color: #3b82f6;
+}
+
+.tarjeta-estadistica.agotados {
+  border-left-color: #ef4444;
+}
+
+.tarjeta-estadistica.cambios {
+  border-left-color: #f59e0b;
+  grid-column: 1 / -1;
+}
+
+.valor-estadistica {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.titulo-estadistica {
+  font-size: 0.9rem;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Lista de últimos cambios */
+.lista-cambios {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.cambio-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border-left: 3px solid #1c76f5;
+}
+
+.cambio-item.creacion {
+  border-left-color: #10b981;
+}
+
+.cambio-item.actualizacion {
+  border-left-color: #3b82f6;
+}
+
+.cambio-item.eliminacion {
+  border-left-color: #ef4444;
+}
+
+.icono-cambio {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+}
+
+.creacion .icono-cambio {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.actualizacion .icono-cambio {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.eliminacion .icono-cambio {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.info-cambio {
+  flex: 1;
+}
+
+.producto-cambio {
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.25rem;
+}
+
+.fecha-cambio {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.tipo-cambio {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.creacion .tipo-cambio {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.actualizacion .tipo-cambio {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.eliminacion .tipo-cambio {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* Responsive para el panel */
+@media (max-width: 768px) {
+  .panel-estadisticas {
+    grid-template-columns: 1fr;
+  }
+  
+  .tarjeta-estadistica.cambios {
+    grid-column: 1;
+  }
+  
+  .valor-estadistica {
+    font-size: 1.5rem;
+  }
+}

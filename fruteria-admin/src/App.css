@@ -1,0 +1,64 @@
+/* Estilos generales */
+:root {
+
+  --primary: #98b5e1;
+  --secondary: #FF9800;
+  --light-bg: #3785d3;
+  --sidebar-width: 250px;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #944040;
+  margin: 0;
+  padding: 0;
+}
+
+.App {
+  min-height: 100vh;
+}
+
+/* Estilos para el login */
+
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgb(254, 240, 138);
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.login-header {
+  color: rgb(0, 0, 0);
+  text-align: center;
+  padding: 20px;
+}
+
+.login-body {
+  padding: 25px;
+}
+
+/* Estilos para el dashboard */
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  padding: 20px;
+}
+
+.content-area {
+  margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+  }
+}
