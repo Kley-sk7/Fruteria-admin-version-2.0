@@ -1,25 +1,24 @@
 import React, { useState } from 'react';
 import Sidebar from '../Sidebar/Sidebar';
 import './RegistrarCliente.css';
+import { guardarCliente } from '../utils/storage';
 
 const RegistrarCliente = ({ onLogout, onChangeVista }) => {
-  // Estados para todos los campos
   const [cliente, setCliente] = useState({
     nombre: '',
     apellido: '',
     correo: '',
     edad: '',
     cedula: '',
-    pais: 'Seleccionar', // Valor por defecto
+    pais: 'Seleccionar',
     telefono: '',
     direccion: '',
-    tipoCliente: 'regular' // Nuevo campo: tipo de cliente
+    tipoCliente: 'regular'
   });
 
   const [errores, setErrores] = useState({});
   const [clienteRegistrado, setClienteRegistrado] = useState(false);
 
-  // Lista de países para el dropdown
   const paises = [
     'Seleccionar',
     'Colombia',
@@ -34,7 +33,6 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
     'Otro'
   ];
 
-  // Tipos de cliente
   const tiposCliente = [
     { value: 'regular', label: 'Regular' },
     { value: 'frecuente', label: 'Frecuente' },
@@ -92,7 +90,6 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
       [name]: value
     }));
 
-    // Limpiar error del campo cuando el usuario empiece a escribir
     if (errores[name]) {
       setErrores(prev => ({
         ...prev,
@@ -105,18 +102,19 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
     e.preventDefault();
     
     if (validarFormulario()) {
-      // Aquí iría la lógica para guardar en la base de datos
-      console.log('Cliente a registrar:', cliente);
-      
-      // Simular registro exitoso
-      setClienteRegistrado(true);
-      
-      // Opcional: limpiar formulario después de 2 segundos
-      setTimeout(() => {
-        handleRefresh();
-        setClienteRegistrado(false);
-        // onChangeVista('dashboard'); // Descomenta si quieres volver al dashboard
-      }, 2000);
+      try {
+        const clienteGuardado = guardarCliente(cliente);
+        console.log('Cliente registrado:', clienteGuardado);
+        
+        setClienteRegistrado(true);
+        
+        setTimeout(() => {
+          handleRefresh();
+          setClienteRegistrado(false);
+        }, 2000);
+      } catch (error) {
+        alert('Error al registrar el cliente: ' + error.message);
+      }
     }
   };
 
@@ -162,7 +160,6 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
 
         <form onSubmit={handleSubmit} className="cliente-form">
           <div className="cliente-grid">
-            {/* Columna 1 */}
             <div className="form-group">
               <label htmlFor="nombre">Nombre *</label>
               <input
@@ -205,7 +202,6 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
               {errores.correo && <span className="error-message">{errores.correo}</span>}
             </div>
 
-            {/* Columna 2 */}
             <div className="form-group">
               <label htmlFor="edad">Edad *</label>
               <input
@@ -265,7 +261,6 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
               {errores.pais && <span className="error-message">{errores.pais}</span>}
             </div>
 
-            {/* Columna 3 */}
             <div className="form-group">
               <label htmlFor="telefono">Teléfono *</label>
               <input
@@ -320,10 +315,10 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
             </button>
             <button 
               type="button" 
-              onClick={() => onChangeVista('dashboard')} 
+              onClick={() => onChangeVista('buscar-cliente')} 
               className="btn-cancel"
             >
-              Volver al Dashboard
+              Ver Todos los Clientes
             </button>
           </div>
         </form>
@@ -334,6 +329,7 @@ const RegistrarCliente = ({ onLogout, onChangeVista }) => {
             <li>Los campos marcados con * son obligatorios</li>
             <li>Verifique que los datos sean correctos antes de registrar</li>
             <li>Los clientes frecuentes obtienen descuentos especiales</li>
+            <li>Los clientes registrados aparecerán en el módulo de búsqueda</li>
           </ul>
         </div>
       </div>

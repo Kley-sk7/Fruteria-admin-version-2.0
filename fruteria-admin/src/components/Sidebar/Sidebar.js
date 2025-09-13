@@ -11,12 +11,12 @@ const Sidebar = ({ onLogout, isOpen, onChangeVista }) => {
         <ul className="sidebar-menu">
           <li><a href="#" className="active" onClick={() => onChangeVista('dashboard')}>
             <i className="fas fa-home"></i> <span className="menu-text">Inicio</span></a></li>
-          <li><a href="#" onClick={() => onChangeVista('registrarVenta')}>
-          <i className="fas fa-cash-register"></i> <span className="menu-text">Registrar venta</span></a></li>
-          <li><a href="#" onClick={() => onChangeVista('registrarCliente')}>
+            <li><a href="#" onClick={() => onChangeVista('registrarCliente')}>
           <i className="fas fa-user-plus"></i> <span className="menu-text">Registrar cliente</span></a></li>
-          <li><a href="#" onClick={() => onChangeVista('gestionarProductos')}>
+           <li><a href="#" onClick={() => onChangeVista('gestionarProductos')}>
           <i className="fas fa-box"></i> <span className="menu-text">Gestionar productos</span></a></li>
+          <li><a href="#" onClick={() => onChangeVista('registrarVenta')}>
+          <i className="fas fa-cash-register"></i> <span className="menu-text">Registrar venta</span></a></li>        
           <li><a href="#" onClick={() => onChangeVista('buscarCliente')}>
             <i className="fas fa-search"></i> <span className="menu-text">Buscar cliente</span></a></li>
           <li><a href="#" onClick={() => onChangeVista('reportesVentas')}>

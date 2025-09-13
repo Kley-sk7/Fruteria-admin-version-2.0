@@ -1,116 +1,132 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './SalesForm.css';
+import { obtenerDatosParaGraficas } from '../utils/storage';
 
-const SalesForm = () => {
-  const [products, setProducts] = useState([
-    { id: 1, name: 'Manzanas', price: 2.50, quantity: 3, subtotal: 7.50 },
-    { id: 2, name: 'Naranjas', price: 1.80, quantity: 2, subtotal: 3.60 }
-  ]);
+const SalesForm = ({ onChangeVista }) => {
+  const [metricas, setMetricas] = useState({
+    ventasTotales: 0,
+    clientesRegistrados: 0,
+    productosVendidos: 0,
+    promedioVenta: 0
+  });
+  
+  const [ventasMensuales, setVentasMensuales] = useState([]);
+  const [productosPopulares, setProductosPopulares] = useState([]);
+  const [cargando, setCargando] = useState(true);
 
-  const subtotal = products.reduce((sum, product) => sum + product.subtotal, 0);
-  const tax = subtotal * 0.10;
-  const total = subtotal + tax;
+  useEffect(() => {
+    const cargarDatosReales = () => {
+      try {
+        const { ventasPorMes, productosPopulares: productosData, metricas: metricasData } = obtenerDatosParaGraficas();
+        
+        setMetricas(metricasData);
+        setVentasMensuales(ventasPorMes);
+        setProductosPopulares(productosData);
+        setCargando(false);
+        
+      } catch (error) {
+        console.error("Error cargando datos:", error);
+        setCargando(false);
+      }
+    };
+    
+    cargarDatosReales();
+    
+    // Recargar datos cada 30 segundos para actualizaciones en tiempo real
+    const interval = setInterval(cargarDatosReales, 30000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Calcular altura máxima para gráfica de barras
+  const maxVentas = Math.max(...ventasMensuales.map(item => item.ventas), 1);
+
+  if (cargando) {
+    return (
+      <div className="dashboard-cargando">
+        <div className="spinner"></div>
+        <p>Cargando dashboard...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="sales-container">
-      <div className="row">
-        <div className="col-md-8">
-          <div className="card">
-            <div className="card-header">
-              <i className="fas fa-cash-register"></i> Registrar Venta
-            </div>
-            <div className="card-body">
-              {/* Formulario de venta */}
-              <div className="row mb-3">
-                <div className="col-md-6">
-                  <label className="form-label">Buscar producto</label>
-                  <div className="input-group">
-                    <input type="text" className="form-control" placeholder="Nombre del producto" />
-                    <button className="btn btn-outline-secondary" type="button">
-                      <i className="fas fa-search"></i>
-                    </button>
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <label className="form-label">Buscar cliente</label>
-                  <div className="input-group">
-                    <input type="text" className="form-control" placeholder="Nombre del cliente" />
-                    <button className="btn btn-outline-secondary" type="button">
-                      <i className="fas fa-search"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
+    <div className="dashboard-main">
+      <div className="dashboard-header">
+        <h1>Dashboard Principal</h1>
+        <p>Resumen general de tu negocio</p>
+      </div>
 
-              {/* Tabla de productos */}
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Producto</th>
-                    <th>Precio</th>
-                    <th>Cantidad</th>
-                    <th>Subtotal</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {products.map(product => (
-                    <tr key={product.id}>
-                      <td>{product.name}</td>
-                      <td>${product.price.toFixed(2)}</td>
-                      <td>{product.quantity}</td>
-                      <td>${product.subtotal.toFixed(2)}</td>
-                      <td>
-                        <button className="btn btn-sm btn-danger">
-                          <i className="fas fa-trash"></i>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      {/* Tarjetas de métricas */}
+      <div className="metricas-grid">
+        <div className="metrica-card">
+          <div className="metrica-icon" style={{background: '#e3f2fd'}}>
+            <i className="fas fa-dollar-sign" style={{color: '#1565c0'}}></i>
+          </div>
+          <div className="metrica-info">
+            <h3>${metricas.ventasTotales.toLocaleString()}</h3>
+            <p>Ventas Totales</p>
           </div>
         </div>
 
-        <div className="col-md-4">
-          <div className="card">
-            <div className="card-header">
-              <i className="fas fa-receipt"></i> Resumen de Venta
+        <div className="metrica-card">
+          <div className="metrica-icon" style={{background: '#e8f5e9'}}>
+            <i className="fas fa-users" style={{color: '#2e7d32'}}></i>
+          </div>
+          <div className="metrica-info">
+            <h3>{metricas.clientesRegistrados}</h3>
+            <p>Clientes Registrados</p>
+          </div>
+        </div>
+
+        <div className="metrica-card">
+          <div className="metrica-icon" style={{background: '#fff3e0'}}>
+            <i className="fas fa-shopping-basket" style={{color: '#ef6c00'}}></i>
+          </div>
+          <div className="metrica-info">
+            <h3>{metricas.productosVendidos}</h3>
+            <p>Productos Vendidos</p>
+          </div>
+        </div>
+
+        <div className="metrica-card">
+          <div className="metrica-icon" style={{background: '#fbe9e7'}}>
+            <i className="fas fa-chart-line" style={{color: '#d84315'}}></i>
+          </div>
+          <div className="metrica-info">
+            <h3>${metricas.promedioVenta.toFixed(2)}</h3>
+            <p>Promedio por Venta</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Gráficas con datos reales */}
+      <div className="graficas-grid">
+        {/* Resumen del mes */}
+        <div className="grafica-card">
+          <h3>Resumen del Mes Actual</h3>
+          <div className="resumen-mensual">
+            <div className="resumen-item">
+              <span className="resumen-label">Ventas del mes:</span>
+              <span className="resumen-valor">
+                ${ventasMensuales.find(v => v.esMesActual)?.ventas.toLocaleString() || '0'}
+              </span>
             </div>
-            <div className="card-body sale-summary">
-              <div className="mb-3">
-                <label className="form-label">Fecha de venta</label>
-                <input type="date" className="form-control" defaultValue="2023-09-03" />
-              </div>
-              <div className="mb-3">
-                <label className="form-label">Método de pago</label>
-                <select className="form-select">
-                  <option>Efectivo</option>
-                  <option>Tarjeta de crédito</option>
-                  <option>Transferencia</option>
-                </select>
-              </div>
-              <div className="d-flex justify-content-between mb-2">
-                <span>Subtotal:</span>
-                <span>${subtotal.toFixed(2)}</span>
-              </div>
-              <div className="d-flex justify-content-between mb-2">
-                <span>Impuesto (10%):</span>
-                <span>${tax.toFixed(2)}</span>
-              </div>
-              <div className="d-flex justify-content-between mb-3 fw-bold">
-                <span>Total a pagar:</span>
-                <span>${total.toFixed(2)}</span>
-              </div>
-              <div className="d-grid gap-2">
-                <button className="btn btn-action">
-                  <i className="fas fa-refresh"></i> Refrescar
-                </button>
-                <button className="btn btn-primary">
-                  <i className="fas fa-receipt"></i> Generar Factura
-                </button>
-              </div>
+            <div className="resumen-item">
+              <span className="resumen-label">Producto top:</span>
+              <span className="resumen-valor">
+                {productosPopulares[0]?.nombre || 'N/A'} ({productosPopulares[0]?.ventas || 0} und)
+              </span>
+            </div>
+            <div className="resumen-item">
+              <span className="resumen-label">Total ventas:</span>
+              <span className="resumen-valor">{ventasMensuales.reduce((sum, item) => sum + (item.ventas > 0 ? 1 : 0), 0)}</span>
+            </div>
+            <div className="resumen-item">
+              <span className="resumen-label">Estado:</span>
+              <span className="resumen-valor positivo">
+                {ventasMensuales.find(v => v.esMesActual)?.ventas > 0 ? 'Activo' : 'Sin ventas'}
+              </span>
             </div>
           </div>
         </div>

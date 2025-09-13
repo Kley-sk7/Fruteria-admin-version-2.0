@@ -14,9 +14,6 @@ const Header = ({ user, onToggleSidebar }) => {
         <span className="me-3">
           <i className="fas fa-user-circle"></i> {user?.name}
         </span>
-        <button className="btn btn-sm btn-outline-secondary">
-          <i className="fas fa-bell"></i>
-        </button>
       </div>
     </div>
   );

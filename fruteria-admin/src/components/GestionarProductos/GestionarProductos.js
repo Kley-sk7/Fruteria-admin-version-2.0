@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../Sidebar/Sidebar'; // Importa el Sidebar
+import Sidebar from '../Sidebar/Sidebar';
 import './GestionarProductos.css';
+import { 
+  guardarProducto, 
+  obtenerProductos, 
+  actualizarProducto, 
+  eliminarProductoStorage 
+} from '../utils/storage';
 
 const GestionarProductos = ({ onLogout, onChangeVista }) => {
   const [productos, setProductos] = useState([]);
@@ -8,16 +14,77 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [modoEdicion, setModoEdicion] = useState(false);
   const [cargando, setCargando] = useState(true);
-  const [categorias] = useState(['Frutas', 'Verduras',]);
-  const [sidebarAbierto, setSidebarAbierto] = useState(false); // Estado para el sidebar
+  const [categorias] = useState(['Frutas', 'Verduras']);
+  const [sidebarAbierto, setSidebarAbierto] = useState(false);
 
-  // Estados existentes...
   const [estadisticas, setEstadisticas] = useState({
     totalProductos: 0,
     productosDisponibles: 0,
     productosAgotados: 0,
     ultimosCambios: []
   });
+
+  // Cargar productos al iniciar
+  useEffect(() => {
+    cargarProductos();
+  }, []);
+
+  const cargarProductos = async () => {
+    try {
+      setCargando(true);
+      const productosStorage = obtenerProductos();
+      
+      // Si no hay productos en storage, cargar ejemplos
+      if (productosStorage.length === 0) {
+        const productosEjemplo = [
+          { 
+            id: 1, 
+            nombre: "Manzana", 
+            precio: 1.50, 
+            categoria: "Frutas", 
+            descripcion: "Manzana roja premium", 
+            disponible: true, 
+            stock: 50, 
+            unidadMedida: "kg" 
+          },
+          { 
+            id: 2, 
+            nombre: "Plátano", 
+            precio: 0.75, 
+            categoria: "Frutas", 
+            descripcion: "Plátano de exportación", 
+            disponible: true, 
+            stock: 30, 
+            unidadMedida: "kg" 
+          },
+          { 
+            id: 3, 
+            nombre: "Lechuga", 
+            precio: 1.80, 
+            categoria: "Verduras", 
+            descripcion: "Lechuga fresca", 
+            disponible: true, 
+            stock: 20, 
+            unidadMedida: "unidad" 
+          }
+        ];
+        
+        // Guardar productos de ejemplo
+        productosEjemplo.forEach(producto => {
+          guardarProducto(producto);
+        });
+        
+        setProductos(productosEjemplo);
+      } else {
+        setProductos(productosStorage);
+      }
+      
+      setCargando(false);
+    } catch (error) {
+      console.error("Error cargando productos:", error);
+      setCargando(false);
+    }
+  };
 
   // Actualizar estadísticas cuando cambien los productos
   useEffect(() => {
@@ -44,30 +111,6 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
     unidadMedida: 'kg'
   });
 
-  // Cargar productos al iniciar
-  useEffect(() => {
-    cargarProductos();
-  }, []);
-
-  const cargarProductos = async () => {
-    try {
-      setCargando(true);
-      // Simular carga desde API
-      setTimeout(() => {
-        const productosEjemplo = [
-          { id: 1, nombre: "Manzana", precio: 1.50, categoria: "Frutas", descripcion: "Manzana roja premium", disponible: true, stock: 50, unidadMedida: "kg" },
-          { id: 2, nombre: "Plátano", precio: 0.75, categoria: "Frutas", descripcion: "Plátano de exportación", disponible: true, stock: 30, unidadMedida: "kg" },
-          { id: 3, nombre: "Lechuga", precio: 1.80, categoria: "Verduras", descripcion: "Lechuga fresca", disponible: true, stock: 20, unidadMedida: "unidad" }
-        ];
-        setProductos(productosEjemplo);
-        setCargando(false);
-      }, 1000);
-    } catch (error) {
-      console.error("Error cargando productos:", error);
-      setCargando(false);
-    }
-  };
-
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormulario(prev => ({
@@ -80,6 +123,32 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
     e.preventDefault();
     
     try {
+      if (modoEdicion) {
+        // Actualizar producto existente
+        const productoActualizado = await actualizarProducto(productoEditando.id, {
+          ...formulario,
+          precio: parseFloat(formulario.precio),
+          stock: parseInt(formulario.stock)
+        });
+        
+        setProductos(prev => 
+          prev.map(p => p.id === productoEditando.id ? productoActualizado : p)
+        );
+        
+        alert("Producto actualizado exitosamente");
+      } else {
+        // Crear nuevo producto
+        const nuevoProducto = await guardarProducto({
+          ...formulario,
+          precio: parseFloat(formulario.precio),
+          stock: parseInt(formulario.stock)
+        });
+        
+        setProductos(prev => [...prev, nuevoProducto]);
+        alert("Producto creado exitosamente");
+      }
+      
+      // Registrar cambio
       const cambio = {
         id: Date.now(),
         tipo: modoEdicion ? 'actualización' : 'creación',
@@ -89,28 +158,11 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
           `Producto actualizado: ${formulario.nombre}` : 
           `Nuevo producto: ${formulario.nombre}`
       };
-
-      if (modoEdicion) {
-        // Lógica para actualizar producto
-        console.log("Actualizando producto:", formulario);
-        alert("Producto actualizado exitosamente");
-        setEstadisticas(prev => ({
-          ...prev,
-          ultimosCambios: [cambio, ...prev.ultimosCambios.slice(0, 4)]
-        }));
-      } else {
-        // Lógica para crear nuevo producto
-        const nuevoProducto = {
-          id: Date.now(),
-          ...formulario,
-          precio: parseFloat(formulario.precio),
-          stock: parseInt(formulario.stock)
-        };
-        setEstadisticas(prev => ({
-          ...prev,
-          ultimosCambios: [cambio, ...prev.ultimosCambios.slice(0, 4)]
-        }));
-      }
+      
+      setEstadisticas(prev => ({
+        ...prev,
+        ultimosCambios: [cambio, ...prev.ultimosCambios.slice(0, 4)]
+      }));
       
       // Resetear formulario
       setFormulario({
@@ -125,6 +177,7 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
       setMostrarFormulario(false);
       setModoEdicion(false);
       setProductoEditando(null);
+      
     } catch (error) {
       console.error("Error guardando producto:", error);
       alert("Error al guardar el producto");
@@ -146,36 +199,48 @@ const GestionarProductos = ({ onLogout, onChangeVista }) => {
     setMostrarFormulario(true);
   };
 
-  // También agregar en eliminarProducto y toggleDisponibilidad
-  const eliminarProducto = (id) => {
+  const eliminarProducto = async (id) => {
     const producto = productos.find(p => p.id === id);
     if (window.confirm("¿Está seguro de que desea eliminar este producto?")) {
-      setProductos(prev => prev.filter(p => p.id !== id));
-      
-      setEstadisticas(prev => ({
-        ...prev,
-        ultimosCambios: [
-          {
-            id: Date.now(),
-            tipo: 'eliminación',
-            producto: producto.nombre,
-            fecha: new Date().toLocaleString(),
-            detalles: `Producto eliminado: ${producto.nombre}`
-          },
-          ...prev.ultimosCambios.slice(0, 4)
-        ]
-      }));
-      
-      alert("Producto eliminado exitosamente");
+      try {
+        await eliminarProductoStorage(id);
+        setProductos(prev => prev.filter(p => p.id !== id));
+        
+        setEstadisticas(prev => ({
+          ...prev,
+          ultimosCambios: [
+            {
+              id: Date.now(),
+              tipo: 'eliminación',
+              producto: producto.nombre,
+              fecha: new Date().toLocaleString(),
+              detalles: `Producto eliminado: ${producto.nombre}`
+            },
+            ...prev.ultimosCambios.slice(0, 4)
+          ]
+        }));
+        
+        alert("Producto eliminado exitosamente");
+      } catch (error) {
+        console.error("Error eliminando producto:", error);
+        alert("Error al eliminar el producto");
+      }
     }
   };
 
-  const toggleDisponibilidad = (id) => {
-    setProductos(prev => 
-      prev.map(p => 
-        p.id === id ? { ...p, disponible: !p.disponible } : p
-      )
-    );
+  const toggleDisponibilidad = async (id) => {
+    try {
+      const producto = productos.find(p => p.id === id);
+      const productoActualizado = await actualizarProducto(id, {
+        disponible: !producto.disponible
+      });
+      
+      setProductos(prev => 
+        prev.map(p => p.id === id ? productoActualizado : p)
+      );
+    } catch (error) {
+      console.error("Error cambiando disponibilidad:", error);
+    }
   };
 
   if (cargando) {

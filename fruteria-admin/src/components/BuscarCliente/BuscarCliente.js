@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../Sidebar/Sidebar'; // Importa el Sidebar
+import Sidebar from '../Sidebar/Sidebar';
 import './BuscarCliente.css';
+import { buscarClientes, obtenerClientes, eliminarClienteStorage } from '../utils/storage';
 
 const BuscarCliente = ({ onLogout, onChangeVista }) => {
   const [clientes, setClientes] = useState([]);
@@ -9,74 +10,28 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
   const [criterioBusqueda, setCriterioBusqueda] = useState('nombre');
   const [mostrarDetalles, setMostrarDetalles] = useState(false);
   const [cargando, setCargando] = useState(true);
-  const [sidebarAbierto, setSidebarAbierto] = useState(false); // Estado para el sidebar
+  const [sidebarAbierto, setSidebarAbierto] = useState(false);
+  const [confirmacionEliminar, setConfirmacionEliminar] = useState(null);
+  const [clienteEliminando, setClienteEliminando] = useState(null);
 
-  // Datos de ejemplo de clientes
   useEffect(() => {
     const cargarClientes = () => {
+      setCargando(true);
       setTimeout(() => {
-        const clientesEjemplo = [
-          {
-            id: 1,
-            nombre: 'Juan Pérez',
-            email: 'juan@email.com',
-            telefono: '+1234567890',
-            direccion: 'Calle Principal 123',
-            fechaRegistro: '2024-01-15',
-            totalCompras: 1250.75,
-            ultimaCompra: '2024-03-10',
-            pedidosPendientes: 2
-          },
-          {
-            id: 2,
-            nombre: 'María García',
-            email: 'maria@email.com',
-            telefono: '+0987654321',
-            direccion: 'Avenida Central 456',
-            fechaRegistro: '2024-02-20',
-            totalCompras: 890.50,
-            ultimaCompra: '2024-03-08',
-            pedidosPendientes: 0
-          },
-          {
-            id: 3,
-            nombre: 'Carlos López',
-            email: 'carlos@email.com',
-            telefono: '+1122334455',
-            direccion: 'Plaza Mayor 789',
-            fechaRegistro: '2024-01-30',
-            totalCompras: 2100.25,
-            ultimaCompra: '2024-03-12',
-            pedidosPendientes: 1
-          }
-        ];
-        setClientes(clientesEjemplo);
+        const clientesStorage = obtenerClientes();
+        setClientes(clientesStorage);
         setCargando(false);
-      }, 1000);
+      }, 500);
     };
 
     cargarClientes();
   }, []);
 
-  // Filtrar clientes según búsqueda
-  const clientesFiltrados = clientes.filter(cliente => {
-    if (!terminoBusqueda) return true;
-    
-    const termino = terminoBusqueda.toLowerCase();
-    
-    switch (criterioBusqueda) {
-      case 'nombre':
-        return cliente.nombre.toLowerCase().includes(termino);
-      case 'email':
-        return cliente.email.toLowerCase().includes(termino);
-      case 'telefono':
-        return cliente.telefono.includes(termino);
-      case 'id':
-        return cliente.id.toString().includes(termino);
-      default:
-        return true;
-    }
-  });
+  const clientesFiltrados = buscarClientes(terminoBusqueda, criterioBusqueda);
+
+  const obtenerNombreCompleto = (cliente) => {
+    return `${cliente.nombre} ${cliente.apellido}`;
+  };
 
   const verDetallesCliente = (cliente) => {
     setClienteSeleccionado(cliente);
@@ -88,20 +43,46 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
     setClienteSeleccionado(null);
   };
 
-  // Funciones futuras
   const editarCliente = (cliente) => {
     console.log('Editar cliente:', cliente);
-    alert(`Función de edición para ${cliente.nombre} será implementada pronto`);
+    alert(`Función de edición para ${obtenerNombreCompleto(cliente)} será implementada pronto`);
   };
 
   const verHistorialCompras = (cliente) => {
     console.log('Ver historial de:', cliente);
-    alert(`Historial de compras de ${cliente.nombre} será implementado pronto`);
+    alert(`Historial de compras de ${obtenerNombreCompleto(cliente)} será implementado pronto`);
   };
 
   const contactarCliente = (cliente) => {
     console.log('Contactar a:', cliente);
-    alert(`Sistema de contacto para ${cliente.nombre} será implementado pronto`);
+    alert(`Sistema de contacto para ${obtenerNombreCompleto(cliente)} será implementado pronto`);
+  };
+
+  // Función para confirmar eliminación
+  const confirmarEliminacion = (cliente) => {
+    setClienteEliminando(cliente.id);
+    
+    setTimeout(() => {
+      // Eliminar de localStorage
+      eliminarClienteStorage(cliente.id);
+      
+      // Actualizar estado local
+      setClientes(prev => prev.filter(c => c.id !== cliente.id));
+      setConfirmacionEliminar(null);
+      setClienteEliminando(null);
+      
+      alert(`Cliente ${obtenerNombreCompleto(cliente)} eliminado exitosamente`);
+    }, 500);
+  };
+
+  // Función para solicitar eliminación
+  const solicitarEliminacion = (clienteId) => {
+    setConfirmacionEliminar(clienteId);
+  };
+
+  // Función para cancelar eliminación
+  const cancelarEliminacion = () => {
+    setConfirmacionEliminar(null);
   };
 
   if (cargando) {
@@ -120,19 +101,15 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
 
   return (
     <div className="dashboard-container">
-      {/* Agrega el Sidebar aquí */}
       <Sidebar onLogout={onLogout} onChangeVista={onChangeVista} isOpen={sidebarAbierto} />
       
       <div className="main-content">
         <div className="buscar-cliente-container">
-          {/* Agrega botón para toggle del sidebar */}
           <div className="cliente-header">
-            
             <h2>🔍 Buscar Cliente</h2>
             <p>Encuentra y gestiona la información de tus clientes</p>
           </div>
 
-          {/* Resto del código permanece igual */}
           <div className="panel-busqueda">
             <div className="busqueda-superior">
               <div className="filtro-grupo">
@@ -145,6 +122,7 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
                   <option value="nombre">Nombre</option>
                   <option value="email">Email</option>
                   <option value="telefono">Teléfono</option>
+                  <option value="cedula">Cédula</option>
                   <option value="id">ID Cliente</option>
                 </select>
               </div>
@@ -183,7 +161,6 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
             </div>
           </div>
 
-          {/* Resultados de Búsqueda */}
           <div className="resultados-container">
             <h3>Resultados de Búsqueda ({clientesFiltrados.length})</h3>
             
@@ -191,28 +168,69 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
               <div className="sin-resultados">
                 <i className="fas fa-users"></i>
                 <p>No se encontraron clientes</p>
-                <small>Intenta con otros términos de búsqueda</small>
+                <small>Intenta con otros términos de búsqueda o registra un nuevo cliente</small>
+                <button 
+                  className="btn-primario"
+                  onClick={() => onChangeVista('registrar-cliente')}
+                >
+                  Registrar Nuevo Cliente
+                </button>
               </div>
             ) : (
               <div className="lista-clientes">
                 {clientesFiltrados.map(cliente => (
-                  <div key={cliente.id} className="tarjeta-cliente">
+                  <div 
+                    key={cliente.id} 
+                    className={`tarjeta-cliente ${clienteEliminando === cliente.id ? 'eliminando' : ''}`}
+                  >
                     <div className="cliente-info">
                       <div className="cliente-header-info">
-                        <h4>{cliente.nombre}</h4>
+                        <h4>{obtenerNombreCompleto(cliente)}</h4>
                         <span className={`badge ${cliente.pedidosPendientes > 0 ? 'badge-warning' : 'badge-success'}`}>
                           {cliente.pedidosPendientes} pendientes
                         </span>
                       </div>
-                      <p className="cliente-email">{cliente.email}</p>
+                      <p className="cliente-email">{cliente.correo}</p>
                       <p className="cliente-telefono">{cliente.telefono}</p>
                       <div className="cliente-stats">
-                        <span className="stat">💵 ${cliente.totalCompras}</span>
+                        <span className="stat">💵 ${cliente.totalCompras || 0}</span>
                         <span className="stat">📅 {cliente.fechaRegistro}</span>
+                        <span className="stat">📋 {cliente.tipoCliente}</span>
                       </div>
                     </div>
                     
                     <div className="cliente-acciones">
+                      {/* Sistema de doble confirmación para eliminar */}
+                      {confirmacionEliminar === cliente.id ? (
+                        <div className="confirmacion-eliminar">
+                          <button 
+                            className="btn btn-confirmar-eliminar"
+                            onClick={() => confirmarEliminacion(cliente)}
+                            title="Confirmar eliminación"
+                            disabled={clienteEliminando === cliente.id}
+                          >
+                            <i className="fas fa-check"></i>
+                          </button>
+                          <button 
+                            className="btn btn-cancelar-eliminar"
+                            onClick={cancelarEliminacion}
+                            title="Cancelar eliminación"
+                            disabled={clienteEliminando === cliente.id}
+                          >
+                            <i className="fas fa-times"></i>
+                          </button>
+                        </div>
+                      ) : (
+                        <button 
+                          className="btn btn-eliminar"
+                          onClick={() => solicitarEliminacion(cliente.id)}
+                          title="Eliminar cliente"
+                          disabled={clienteEliminando === cliente.id}
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      )}
+
                       <button 
                         className="btn btn-detalles"
                         onClick={() => verDetallesCliente(cliente)}
@@ -248,7 +266,6 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
             )}
           </div>
 
-          {/* Modal de Detalles del Cliente */}
           {mostrarDetalles && clienteSeleccionado && (
             <div className="modal-overlay">
               <div className="modal-detalles">
@@ -264,20 +281,36 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
                     <h4>Información Personal</h4>
                     <div className="detalles-grid">
                       <div className="detalle-item">
-                        <label>Nombre:</label>
-                        <span>{clienteSeleccionado.nombre}</span>
+                        <label>Nombre completo:</label>
+                        <span>{obtenerNombreCompleto(clienteSeleccionado)}</span>
                       </div>
                       <div className="detalle-item">
                         <label>Email:</label>
-                        <span>{clienteSeleccionado.email}</span>
+                        <span>{clienteSeleccionado.correo}</span>
                       </div>
                       <div className="detalle-item">
                         <label>Teléfono:</label>
                         <span>{clienteSeleccionado.telefono}</span>
                       </div>
                       <div className="detalle-item">
+                        <label>Cédula:</label>
+                        <span>{clienteSeleccionado.cedula}</span>
+                      </div>
+                      <div className="detalle-item">
+                        <label>Edad:</label>
+                        <span>{clienteSeleccionado.edad} años</span>
+                      </div>
+                      <div className="detalle-item">
+                        <label>País:</label>
+                        <span>{clienteSeleccionado.pais}</span>
+                      </div>
+                      <div className="detalle-item">
                         <label>Dirección:</label>
                         <span>{clienteSeleccionado.direccion}</span>
+                      </div>
+                      <div className="detalle-item">
+                        <label>Tipo de cliente:</label>
+                        <span className="badge">{clienteSeleccionado.tipoCliente}</span>
                       </div>
                     </div>
                   </div>
@@ -287,16 +320,16 @@ const BuscarCliente = ({ onLogout, onChangeVista }) => {
                     <div className="detalles-grid">
                       <div className="detalle-item">
                         <label>Total Compras:</label>
-                        <span className="destacado">${clienteSeleccionado.totalCompras}</span>
+                        <span className="destacado">${clienteSeleccionado.totalCompras || 0}</span>
                       </div>
                       <div className="detalle-item">
                         <label>Última Compra:</label>
-                        <span>{clienteSeleccionado.ultimaCompra}</span>
+                        <span>{clienteSeleccionado.ultimaCompra || 'Ninguna'}</span>
                       </div>
                       <div className="detalle-item">
                         <label>Pedidos Pendientes:</label>
                         <span className={clienteSeleccionado.pedidosPendientes > 0 ? 'texto-advertencia' : 'texto-exito'}>
-                          {clienteSeleccionado.pedidosPendientes}
+                          {clienteSeleccionado.pedidosPendientes || 0}
                         </span>
                       </div>
                       <div className="detalle-item">

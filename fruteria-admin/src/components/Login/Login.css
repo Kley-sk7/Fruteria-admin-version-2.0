@@ -7,7 +7,7 @@
     position: relative;
     overflow: hidden;
     background-image: url('/public/img/fondo.jpg');
-    background-size: contain; /*conatin*/
+    background-size: cover; /*conatin*/
     background-position: center;
     background-repeat: no-repeat;
 }
